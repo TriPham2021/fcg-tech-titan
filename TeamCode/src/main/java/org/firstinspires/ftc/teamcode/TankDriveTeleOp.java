@@ -7,6 +7,8 @@ import com.acmerobotics.roadrunner.Vector2d;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 @TeleOp(name = "Tank Drive + Odometry", group = "Drive")
 public class TankDriveTeleOp extends LinearOpMode {
@@ -19,6 +21,16 @@ public class TankDriveTeleOp extends LinearOpMode {
                 hardwareMap,
                 new Pose2d(0, 0, 0)
         );
+        DcMotor shooter = hardwareMap.get(DcMotor.class, "shooter");
+        DcMotor frontIntake = hardwareMap.get(DcMotor.class, "frontIntake");
+        DcMotor backIntake = hardwareMap.get(DcMotor.class, "backIntake");
+
+        shooter.setDirection(DcMotorSimple.Direction.REVERSE);
+        backIntake.setDirection(DcMotorSimple.Direction.REVERSE);
+
+        frontIntake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        backIntake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         telemetry.addLine("Tank Drive initialized");
         telemetry.addLine("Waiting for start...");
@@ -27,6 +39,28 @@ public class TankDriveTeleOp extends LinearOpMode {
         waitForStart();
 
         while (opModeIsActive()) {
+
+            // Control shooter power
+            if (gamepad1.b) {
+                shooter.setPower(1);
+            } else {
+                shooter.setPower(0);
+            }
+
+            // Add power to telemetry
+            telemetry.addData("Shooter", gamepad1.b ? "ON" : "OFF");
+
+            // Control intake power
+            if (gamepad1.x) {
+                frontIntake.setPower(1);
+                backIntake.setPower(1);
+            } else {
+                frontIntake.setPower(0);
+                backIntake.setPower(0);
+            }
+
+            // Add power to telemetry
+            telemetry.addData("Intake", gamepad1.x ? "ON" : "OFF");
 
             // Read tank drive inputs
             double leftPower = -gamepad1.left_stick_y;
